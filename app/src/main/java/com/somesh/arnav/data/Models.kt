@@ -6,8 +6,17 @@ data class Destination(val name: String, val lat: Double, val lng: Double) {
     val latLng get() = LatLng(lat, lng)
 }
 
-/** [distanceM] is the length of the stretch that follows this maneuver. */
-data class Step(val location: LatLng, val instruction: String, val distanceM: Double = 0.0)
+/**
+ * [distanceM] is the length of the stretch that follows this maneuver. [type] and [modifier]
+ * are OSRM maneuver fields ("turn"/"left", "arrive"/null…), used for turn icons.
+ */
+data class Step(
+    val location: LatLng,
+    val instruction: String,
+    val distanceM: Double = 0.0,
+    val type: String = "",
+    val modifier: String? = null,
+)
 
 data class Route(
     val points: List<LatLng>,

@@ -37,10 +37,11 @@ fun AppNavHost(modifier: Modifier = Modifier) {
             RoutePreviewScreen(
                 vm = vm,
                 onStartAr = { navController.navigate(Routes.AR) },
+                onBack = { navController.popBackStack() },
             )
         }
         composable(Routes.AR) {
-            ArNavigationScreen(vm = vm)
+            ArNavigationScreen(vm = vm, onExit = { navController.popBackStack() })
         }
     }
 }

@@ -27,12 +27,13 @@ class GeoAnchorMathTest {
     }
 
     @Test
-    fun anchorIndicesSkipClosePoints() {
-        // Points every 3 m north.
-        val pts = (0..20).map { LatLng(it * 3 * m, 0.0) }
-        assertEquals(listOf(2, 5, 8), anchorIndices(pts, 2))
-        // Near the end, fewer than 3.
-        assertEquals(listOf(18), anchorIndices(pts, 18).take(1))
-        assertEquals(listOf(20), anchorIndices(pts, 20))
+    fun anchorIndicesCoverCurrentSegmentAndAhead() {
+        // Points every 10 m north.
+        val pts = (0..20).map { LatLng(it * 10 * m, 0.0) }
+        // Segment start (1), target (2), then up to 40 m ahead: 3, 4, 5, 6.
+        assertEquals(listOf(1, 2, 3, 4, 5, 6), anchorIndices(pts, 2, maxAheadM = 40.0))
+        assertEquals(listOf(19, 20), anchorIndices(pts, 20))
+        assertEquals(listOf(0, 1, 2), anchorIndices(pts, 0, maxAheadM = 20.0))
+        assertEquals(3, anchorIndices(pts, 5, maxCount = 3).size)
     }
 }

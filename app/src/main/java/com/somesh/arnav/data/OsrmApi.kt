@@ -73,6 +73,8 @@ fun OsrmResponse.toRoute(): Route {
             location = LatLng(lat = s.maneuver.location[1], lng = s.maneuver.location[0]),
             instruction = instructionFor(s.maneuver.type, s.maneuver.modifier, s.name),
             distanceM = s.distance,
+            type = s.maneuver.type,
+            modifier = s.maneuver.modifier,
         )
     }
     return Route(points = points, steps = steps, distanceM = r.distance, durationS = r.duration)

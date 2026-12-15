@@ -41,20 +41,7 @@ class Navigator(val route: Route) {
     private var arrived = false
 
     /** Route point index nearest each step's maneuver (monotonic). */
-    private val stepPointIndex: IntArray = run {
-        var from = 0
-        IntArray(route.steps.size) { i ->
-            val loc = route.steps[i].location
-            var best = from
-            var bestD = Double.MAX_VALUE
-            for (j in from..last) {
-                val d = Geo.distanceM(loc, points[j])
-                if (d < bestD) { bestD = d; best = j }
-            }
-            from = best
-            best
-        }
-    }
+    private val stepPointIndex: IntArray = stepPointIndices(route)
 
     /** Cumulative along-route distance to each point. */
     private val cumulative: DoubleArray = DoubleArray(points.size).also {
@@ -128,6 +115,23 @@ class Navigator(val route: Route) {
     }
 
     companion object {
+        /** For each step, the index of the route point nearest its maneuver (monotonic). */
+        fun stepPointIndices(route: Route): IntArray {
+            val points = route.points
+            var from = 0
+            return IntArray(route.steps.size) { i ->
+                val loc = route.steps[i].location
+                var best = from
+                var bestD = Double.MAX_VALUE
+                for (j in from..points.lastIndex) {
+                    val d = Geo.distanceM(loc, points[j])
+                    if (d < bestD) { bestD = d; best = j }
+                }
+                from = best
+                best
+            }
+        }
+
         const val MIN_TARGET_AHEAD_M = 10.0
         const val ADVANCE_RADIUS_M = 12.0
         const val ARRIVE_RADIUS_M = 15.0

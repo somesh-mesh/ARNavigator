@@ -187,6 +187,14 @@ class NavigationViewModel(private val saved: SavedStateHandle) : ViewModel() {
                 rateLimited { Network.nominatim.search(query = q, viewbox = viewbox, bounded = 1) }
             } else emptyList()
             if (places.isEmpty()) places = rateLimited { Network.nominatim.search(query = q) }
+            // Nearest first.
+            if (loc != null) {
+                places = places.sortedBy {
+                    val out = FloatArray(1)
+                    Location.distanceBetween(loc.latitude, loc.longitude, it.lat.toDouble(), it.lon.toDouble(), out)
+                    out[0]
+                }
+            }
             if (places.isEmpty()) SearchState.Empty(q) else SearchState.Results(places)
         } catch (e: CancellationException) {
             throw e
